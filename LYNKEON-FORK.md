@@ -25,3 +25,17 @@ public properties already. Add to `localTracks` on `workerQueue`.
 Merge `upstream/master` after each upstream release, then check that every row of the table above is still in
 place. Keep the fork's changes small and separate from upstream code so that merges stay clean, and offer each
 one upstream so that it can be dropped here once upstream has it.
+
+## The built output is committed
+
+`lib/` is committed here, although `.gitignore` lists it as upstream does. A git dependency gets `lib/` only from
+its `prepare` script, and that script does not run where npm is set to ignore scripts, which leaves the package
+without its type declarations and its CommonJS build.
+
+After every change to `src/`, and after every upstream merge, build and commit it again:
+
+```sh
+npm install --ignore-scripts
+npx bob build && node tools/postbuild.mjs
+git add -f lib
+```
