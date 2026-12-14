@@ -501,6 +501,24 @@ class GetUserMediaImpl {
     }
 
     /**
+     * Registers a local audio track that was created outside of this class, so that JavaScript can use it by its
+     * track ID. The track and its source are disposed when the track is released.
+     */
+    void registerTrack(AudioTrack track, AudioSource source) {
+        tracks.put(track.id(), new TrackPrivate(track, source, null, null));
+    }
+
+    /**
+     * Registers a local video track that was created outside of this class, so that JavaScript can use it by its
+     * track ID. The track, its source and, if given, the capture controller and the {@code SurfaceTextureHelper}
+     * are disposed when the track is released.
+     */
+    void registerTrack(VideoTrack track, VideoSource source, AbstractVideoCaptureController controller,
+            SurfaceTextureHelper surfaceTextureHelper) {
+        tracks.put(track.id(), new TrackPrivate(track, source, controller, surfaceTextureHelper));
+    }
+
+    /**
      * Set video effects to the TrackPrivate corresponding to the trackId with the help of VideoEffectProcessor
      * corresponding to the names.
      * @param trackId TrackPrivate id
