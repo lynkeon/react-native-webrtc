@@ -461,6 +461,44 @@ public class WebRTCModule extends ReactContextBaseJavaModule {
         return getUserMediaImpl.createVideoTrack(videoCaptureController);
     }
 
+    /**
+     * The factory that this module creates its peer connections, sources and tracks with. Another native module
+     * that produces its own media, such as frames from a camera library, creates its source and track with this
+     * factory and then hands them over with {@link #registerTrack}.
+     */
+    public PeerConnectionFactory getPeerConnectionFactory() {
+        return mFactory;
+    }
+
+    /**
+     * Registers a local audio track that another native module created with {@link #getPeerConnectionFactory},
+     * so that JavaScript can use it by its track ID, as it uses a track from {@code getUserMedia}.
+     * <p>
+     * Asynchronous: the work is queued on the WebRTC executor, ahead of any call that JavaScript makes afterwards.
+     * This module owns the track and the source from then on and disposes both when the track is released.
+     */
+    public void registerTrack(AudioTrack track, AudioSource source) {
+        ThreadUtils.runOnExecutor(() -> getUserMediaImpl.registerTrack(track, source));
+    }
+
+    /**
+     * Registers a local video track that another native module created with {@link #getPeerConnectionFactory},
+     * so that JavaScript can use it by its track ID, as it uses a track from {@code getUserMedia}.
+     * <p>
+     * Asynchronous: the work is queued on the WebRTC executor, ahead of any call that JavaScript makes afterwards.
+     * This module owns the track and the source from then on and disposes both when the track is released, so the
+     * caller must stop feeding frames to the source before it releases the track.
+     *
+     * @param controller Started and stopped as the track is enabled and disabled, and disposed with it.
+     *                   {@code null} when the caller feeds the source itself.
+     * @param surfaceTextureHelper Disposed with the track. {@code null} when the caller uses none.
+     */
+    public void registerTrack(VideoTrack track, VideoSource source, AbstractVideoCaptureController controller,
+            SurfaceTextureHelper surfaceTextureHelper) {
+        ThreadUtils.runOnExecutor(
+                () -> getUserMediaImpl.registerTrack(track, source, controller, surfaceTextureHelper));
+    }
+
     public void createStream(
             MediaStreamTrack[] tracks, GetUserMediaImpl.BiConsumer<String, ArrayList<WritableMap>> successCallback) {
         getUserMediaImpl.createStream(tracks, successCallback);
