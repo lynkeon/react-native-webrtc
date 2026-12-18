@@ -16,9 +16,10 @@ Pin a commit, never a branch.
 | Change | Platform | Why |
 | --- | --- | --- |
 | `WebRTCModule.getPeerConnectionFactory()` and `WebRTCModule.registerTrack(...)` | Android | Lets another native module create a source and a track with this module's factory, feed the source itself, and hand the track over so JavaScript can use it by its ID. Upstream keeps the factory package-private and the track registry private. |
+| `+[WebRTCModule currentModule]` | iOS | Gives another native module the instance that React Native created. `peerConnectionFactory`, `localTracks` and `workerQueue` were public properties already, but a module that React Native did not create had no way to reach the instance. Add to `localTracks` on `workerQueue`. |
 
-iOS needs no change for the same use: `WebRTCModule.peerConnectionFactory`, `localTracks` and `workerQueue` are
-public properties already. Add to `localTracks` on `workerQueue`.
+The branch `external-video-tracks` holds exactly these changes on top of upstream, with nothing else, so that
+it can be offered upstream as it is. Keep it free of anything that is specific to this fork.
 
 ## Keeping up with upstream
 
