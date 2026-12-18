@@ -36,4 +36,11 @@ static NSString *const kEventPeerConnectionOnTrack = @"peerConnectionOnTrack";
 
 - (RTCMediaStream *)streamForReactTag:(NSString *)reactTag;
 
+/**
+ * The module that React Native created last, or nil when there is none. Another native module that produces its
+ * own media uses it to create a source and a track with `peerConnectionFactory` and to add the track to
+ * `localTracks`, on `workerQueue`, so that JavaScript can use the track by its ID.
+ */
++ (nullable WebRTCModule *)currentModule;
+
 @end

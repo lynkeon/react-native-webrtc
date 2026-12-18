@@ -14,7 +14,13 @@
 @interface WebRTCModule ()
 @end
 
+static __weak WebRTCModule *currentModule = nil;
+
 @implementation WebRTCModule
+
++ (nullable WebRTCModule *)currentModule {
+    return currentModule;
+}
 
 + (BOOL)requiresMainQueueSetup {
     return NO;
@@ -81,6 +87,8 @@
             dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, -1);
         _workerQueue = dispatch_queue_create("WebRTCModule.queue", attributes);
     }
+
+    currentModule = self;
 
     return self;
 }
